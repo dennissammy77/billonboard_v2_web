@@ -31,3 +31,13 @@ export async function getAdvertisements(): Promise<Advertisement[]> {
   }
 }
 
+// GET BY OWNER
+export async function getBillboardsByOwner(owner_id: string, acc_type: string): Promise<Billboard[]> {
+  try {
+    const response = await apiClient.get(`/api/billboards/owner?owner_id=${owner_id}&acc_type=${acc_type}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching billboards by owner:', error);
+    return [];
+  }
+};
