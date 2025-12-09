@@ -5,8 +5,7 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useRouter, useSearchParams } from 'next/navigation';
-import AuthLayout from '@/components/auth/auth-layout';
-import { Button, Input } from '@/components/ui';
+import { Input } from '@/components/ui';
 import { userPasswordResetToNew } from '@/api/auth';
 import CardWrapper from '@/components/auth/card-wrapper';
 

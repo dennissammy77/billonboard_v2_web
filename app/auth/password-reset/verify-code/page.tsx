@@ -2,9 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
-import AuthLayout from '@/components/auth/auth-layout';
-import { Button, Input } from '@/components/ui';
 import { sendOTPCodeToUser } from '@/api/auth';
 import CardWrapper from '@/components/auth/card-wrapper';
 
