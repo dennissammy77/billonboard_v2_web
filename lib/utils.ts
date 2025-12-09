@@ -81,3 +81,21 @@ export function isTokenExpired(token: string): boolean {
   const currentTime = Date.now() / 1000;
   return decoded.exp < currentTime;
 }
+
+/**
+ * Get dashboard route based on account type
+ */
+export function getDashboardRoute(accountType: string, userId: string) {
+  switch (accountType) {
+    case 'client':
+      return `/dashboard/client?uid=${userId}`;
+    case 'footsoldier':
+      return `/dashboard/footsoldier?uid=${userId}`;
+    case 'agency':
+      return `/dashboard/agency?uid=${userId}`;
+    case 'admin':
+      return `/dashboard/admin?uid=${userId}`;
+    default:
+      return '/';
+  }
+}
