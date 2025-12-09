@@ -1,7 +1,7 @@
 import apiClient from './client';
 import { Billboard, Advertisement } from '@/types/billboard';
 
-export async function getBillboards(page: number = 1, query?: string): Promise<Billboard[]> {
+export async function getBillboards(page?: number | null, query?: string): Promise<Billboard[]> {
   try {
     const response = await apiClient.get(`/api/billboards/all?page=${page}&query=${query}`);
     return response.data;

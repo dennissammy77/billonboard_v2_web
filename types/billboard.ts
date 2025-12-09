@@ -20,6 +20,10 @@ export interface Billboard {
   name_of_billboard: string;
   ad_agency_name: string;
   location: string;
+  location_cord: {
+    Latitude: string;
+    Longitude: string;
+  };
   bob_rating: number;
   img_placeholder?: string;
   advertisement_data: Advertisement[];

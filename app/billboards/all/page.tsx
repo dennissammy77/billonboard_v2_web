@@ -9,6 +9,7 @@ import BoardSearch from '@/components/billboards/board-search';
 import Pagination from '@/components/billboards/pagination';
 import AdvertisementCard from '@/components/billboards/advertisement-card';
 import AdvertisementFilter from '@/components/billboards/advertisement-filter';
+import MapView from '@/components/billboards/map-view';
 import { getBillboards, getAdvertisements } from '@/api/billboards';
 import { Billboard, Advertisement } from '@/types/billboard';
 import { FaMapLocation } from 'react-icons/fa6';
@@ -42,7 +43,12 @@ export default function BillboardsPage() {
   const fetchBillboards = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await getBillboards(currentPage, query);
+      let data;
+      if (viewMap) {
+        data = await getBillboards(null, query);
+      } else {
+        data = await getBillboards(currentPage, query);
+      }
       let filtered = data;
       // if (query) {
       //   filtered = filtered.filter(b => b.name_of_billboard.toLowerCase().includes(query.toLowerCase()));
@@ -53,7 +59,7 @@ export default function BillboardsPage() {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, query]);
+  }, [currentPage, query, viewMap]);
 
   // Fetch Advertisements
   const fetchAdvertisements = useCallback(async () => {
@@ -68,18 +74,13 @@ export default function BillboardsPage() {
           return new Date(item.from_date).getTime() >= new Date(fromDate).getTime() &&
             new Date(item.to_date).getTime() <= new Date(toDate).getTime();
         });
-      }
+      };
 
-      // User/Admin Filtering (Simplified for now, matching old logic structure)
-      if (user?.account_type === 'admin') {
-        // Show all
-      } else {
-        initialArr = initialArr.filter((item) =>
-          item?.billboard_id?.publish_status &&
-          item?.billboard_id?.verification_status &&
-          !item?.billboard_id?.suspension_status
-        );
-      }
+      initialArr = initialArr.filter((item) =>
+        item?.billboard_id?.publish_status &&
+        item?.billboard_id?.verification_status &&
+        !item?.billboard_id?.suspension_status
+      );
 
       setAdvertisements(initialArr);
 
@@ -194,8 +195,8 @@ export default function BillboardsPage() {
 
             {/* Content */}
             {viewMap ? (
-              <div className="h-[600px] w-full bg-gray-200 rounded-lg flex items-center justify-center">
-                <p className="text-gray-500">Map View Coming Soon (Phase 5.2)</p>
+              <div className="w-full h-[600px] mb-6">
+                <MapView billboards={billboards} />
               </div>
             ) : (
               <div className="space-y-6">
