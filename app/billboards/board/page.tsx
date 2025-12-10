@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Header, Footer } from '@/components/layout';
-import { getBillboardById } from '@/api/billboards';
+import { getBillboardById, toggleSavedBillboard } from '@/api/billboards';
 import { Billboard } from '@/types/billboard';
 import { useUser } from '@/components/providers';
 import MapView from '@/components/billboards/map-view';
@@ -23,7 +23,7 @@ export default function BillboardDetailPage() {
   const params = useSearchParams();
   const boardId = params?.get('query');
   const router = useRouter();
-  const { user } = useUser();
+  const { user, refreshUser } = useUser();
 
   const [billboard, setBillboard] = useState<Billboard | null>(null);
   const [loading, setLoading] = useState(true);
@@ -33,17 +33,15 @@ export default function BillboardDetailPage() {
   const imgPlaceholder = 'https://firebasestorage.googleapis.com/v0/b/billonoard.appspot.com/o/profile_photo%2Fandroid-chrome-192x192.pngf512460f-12f4-4579-970a-8afb032bb687?alt=media&token=dcc45251-1db7-4a53-b0e3-feb5b43c30c5';
 
   const checkIfSaved = useCallback(() => {
-    if (!boardId) return;
-    const saved = localStorage.getItem('billboards');
-    if (saved) {
-      try {
-        const savedBoards: Billboard[] = JSON.parse(saved);
-        setIsSaved(savedBoards.some(b => b._id === boardId));
-      } catch (e) {
-        console.error("Error parsing saved billboards", e);
-      }
-    }
-  }, [boardId]);
+    if (!boardId || !user || !user.saved_billboards) return;
+
+    const isSaved = user.saved_billboards.some((b: any) => {
+      if (typeof b === 'string') return b === boardId;
+      return b._id === boardId;
+    });
+
+    setIsSaved(isSaved);
+  }, [boardId, user]);
 
   const fetchData = useCallback(async () => {
     if (!boardId) return;
@@ -64,36 +62,28 @@ export default function BillboardDetailPage() {
 
   useEffect(() => {
     fetchData();
-    checkIfSaved();
-  }, [fetchData, checkIfSaved]);
+  }, [fetchData]);
 
-  const toggleSave = () => {
+  useEffect(() => {
+    checkIfSaved();
+  }, [checkIfSaved]);
+
+  const toggleSave = async () => {
     if (!user) {
       alert('You need to be signed in to save billboards.');
       return;
     }
-    if (!billboard) return;
+    if (!billboard || !boardId) return;
 
     setSaving(true);
     try {
-      const saved = localStorage.getItem('billboards');
-      let savedBoards: Billboard[] = saved ? JSON.parse(saved) : [];
-
-      if (isSaved) {
-        // Remove
-        savedBoards = savedBoards.filter(b => b._id !== billboard._id);
-        setIsSaved(false);
-      } else {
-        // Add
-        // Check if already exists to be safe
-        if (!savedBoards.some(b => b._id === billboard._id)) {
-          savedBoards.push(billboard);
-        }
-        setIsSaved(true);
-      }
-      localStorage.setItem('billboards', JSON.stringify(savedBoards));
+      await toggleSavedBillboard(user._id, boardId);
+      await refreshUser(); // Refresh user to get updated saved_billboards
+      // Optimistic update or wait for refreshUser
+      setIsSaved(!isSaved);
     } catch (e) {
       console.error("Error saving billboard", e);
+      alert('Failed to save billboard');
     } finally {
       setSaving(false);
     }

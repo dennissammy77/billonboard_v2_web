@@ -1,35 +1,37 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useCookies } from 'react-cookie';
 import BoardCard from '@/components/billboards/board-card';
 import { Billboard } from '@/types/billboard';
 import { useUser } from '@/components/providers';
 import Link from 'next/link';
+import { toggleSavedBillboard } from '@/api/billboards';
 
 export default function ClientDashboardHome() {
-  const { user } = useUser();
+  const { user, refreshUser } = useUser();
   const [savedBillboards, setSavedBillboards] = useState<Billboard[]>([]);
-  const [cookies] = useCookies(['billboards']); // Assuming 'billboards' cookie stores saved IDs or data? 
-  // Re-reading old code: UseGetLocalStorage('billboards')
-  // It seems it was using localStorage, not cookies.
+  const [removing, setRemoving] = useState<string | null>(null);
 
   useEffect(() => {
-    // Load from localStorage
-    const saved = localStorage.getItem('billboards');
-    if (saved) {
-      try {
-        setSavedBillboards(JSON.parse(saved));
-      } catch (e) {
-        console.error("Error parsing saved billboards", e);
-      }
+    if (user?.saved_billboards) {
+      // Filter out any strings if mixed, or cast if all objects
+      const boards = user.saved_billboards.filter((b): b is Billboard => typeof b !== 'string');
+      setSavedBillboards(boards);
     }
-  }, []);
+  }, [user]);
 
-  const removeBillboard = (id: string) => {
-    const updated = savedBillboards.filter(b => b._id !== id);
-    setSavedBillboards(updated);
-    localStorage.setItem('billboards', JSON.stringify(updated));
+  const removeBillboard = async (id: string) => {
+    if (!user) return;
+    setRemoving(id);
+    try {
+      await toggleSavedBillboard(user._id, id);
+      await refreshUser();
+    } catch (error) {
+      console.error('Error removing billboard:', error);
+      alert('Failed to remove billboard');
+    } finally {
+      setRemoving(null);
+    }
   };
 
   return (
@@ -71,9 +73,10 @@ export default function ClientDashboardHome() {
                 <BoardCard board={board} />
                 <button
                   onClick={() => removeBillboard(board._id)}
-                  className="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity"
+                  disabled={removing === board._id}
+                  className="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-50"
                 >
-                  Remove
+                  {removing === board._id ? 'Removing...' : 'Remove'}
                 </button>
               </div>
             ))}

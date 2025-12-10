@@ -25,13 +25,19 @@ export interface Billboard {
     Longitude: string;
   };
   bob_rating: number;
+  bob_remark?: string;
+  description?: string;
   img_placeholder?: string;
   advertisement_data: Advertisement[];
   currently_owned_by?: BillboardOwner;
-  publish_status: boolean | string; // Adjust based on actual API response
+  publish_status: boolean | string;
   verification_status: boolean | string;
   suspension_status: boolean | string;
-  // Add other fields as needed
+  number_of_sides?: number;
+  billboard_type?: string;
+  ad_agency_email?: string;
+  ad_agency_mobile?: string;
+  ad_agency_address?: string;
 }
 
 export interface BillboardResponse {

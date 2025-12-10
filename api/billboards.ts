@@ -51,3 +51,13 @@ export async function getBillboardById(id: string, acc_type: string = 'client'):
     return null;
   }
 }
+
+export async function toggleSavedBillboard(user_id: string, billboard_id: string): Promise<any> {
+  try {
+    const response = await apiClient.put('/api/clients/client/save-billboard', { user_id, billboard_id });
+    return response.data;
+  } catch (error) {
+    console.error('Error toggling saved billboard:', error);
+    throw error;
+  }
+}

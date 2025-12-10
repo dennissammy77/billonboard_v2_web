@@ -1,3 +1,5 @@
+import { Billboard } from './billboard';
+
 export interface User {
   _id: string;
   email: string;
@@ -17,6 +19,7 @@ export interface User {
   company_mobile?: string;
   company_address?: string;
   profile_photo_url?: string;
+  saved_billboards?: Billboard[] | string[];
   created_at?: string;
   updated_at?: string;
 }
