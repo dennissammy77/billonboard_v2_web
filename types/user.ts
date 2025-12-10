@@ -7,8 +7,16 @@ export interface User {
   account_suspension_status: boolean;
   first_name?: string;
   last_name?: string;
-  phone_number?: string;
-  profile_image?: string;
+  user_name?: string;
+  mobile?: string;
+  address?: string;
+  gender?: string;
+  position?: string;
+  company_name?: string;
+  company_email?: string;
+  company_mobile?: string;
+  company_address?: string;
+  profile_photo_url?: string;
   created_at?: string;
   updated_at?: string;
 }

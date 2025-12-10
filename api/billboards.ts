@@ -41,3 +41,13 @@ export async function getBillboardsByOwner(owner_id: string, acc_type: string): 
     return [];
   }
 };
+
+export async function getBillboardById(id: string, acc_type: string = 'client'): Promise<Billboard | null> {
+  try {
+    const response = await apiClient.get(`/api/billboards/billboard?query=${id}&acc_type=${acc_type}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching billboard details:', error);
+    return null;
+  }
+}

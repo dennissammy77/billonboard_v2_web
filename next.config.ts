@@ -21,6 +21,10 @@ const nextConfig: NextConfig = {
         removeEmptyChunks: false,
         splitChunks: false,
       };
+      config.watchOptions = {
+        poll: 1000,
+        aggregateTimeout: 300,
+      };
     }
 
     // Fix for mapbox-gl
