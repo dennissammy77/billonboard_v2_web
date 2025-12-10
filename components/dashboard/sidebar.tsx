@@ -10,8 +10,10 @@ import {
   UserIcon,
   CreditCardIcon,
   ArrowLeftOnRectangleIcon,
+  MapIcon,
+  UsersIcon,
 } from '@heroicons/react/24/outline';
-import { useUser } from '@/components/providers';
+import { useUser, useAuth } from '@/components/providers';
 import Image from 'next/image';
 import clsx from 'clsx';
 
@@ -22,13 +24,24 @@ interface SidebarProps {
 
 export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
   const pathname = usePathname();
-  const { user, logout } = useUser();
+  const { user } = useUser();
+  const { logout } = useAuth();
 
   const navigation = [
-    { name: 'Home', href: '/dashboard/client', icon: HomeIcon },
-    { name: 'Profile', href: '/dashboard/profile', icon: UserIcon },
-    { name: 'Transactions', href: '/dashboard/transactions', icon: CreditCardIcon },
+    { name: 'Home', href: '/dashboard/client', icon: HomeIcon, current: false },
+    { name: 'Profile', href: '/dashboard/profile', icon: UserIcon, current: false },
+    { name: 'Transactions', href: '/dashboard/transactions', icon: CreditCardIcon, current: false },
   ];
+
+  const agencyNavigation = [
+    { name: 'Home', href: '/dashboard/agency', icon: HomeIcon, current: false },
+    { name: 'My Boards', href: '/dashboard/agency/boards', icon: MapIcon, current: false },
+    { name: 'Users', href: '/dashboard/agency/users', icon: UsersIcon, current: false },
+    { name: 'Profile', href: '/dashboard/profile', icon: UserIcon, current: false },
+    { name: 'Transactions', href: '/dashboard/transactions', icon: CreditCardIcon, current: false },
+  ];
+
+  const navItems = user?.account_type === 'agency' ? agencyNavigation : navigation;
 
   const isActive = (href: string) => pathname === href || pathname?.startsWith(`${href}/`);
 
@@ -86,7 +99,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
                     <ul role="list" className="flex flex-1 flex-col gap-y-7">
                       <li>
                         <ul role="list" className="-mx-2 space-y-1">
-                          {navigation.map((item) => (
+                          {navItems.map((item) => (
                             <li key={item.name}>
                               <Link
                                 href={item.href}
@@ -143,7 +156,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
             <ul role="list" className="flex flex-1 flex-col gap-y-7">
               <li>
                 <ul role="list" className="-mx-2 space-y-1">
-                  {navigation.map((item) => (
+                  {navItems.map((item) => (
                     <li key={item.name}>
                       <Link
                         href={item.href}

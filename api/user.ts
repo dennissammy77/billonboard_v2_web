@@ -35,3 +35,12 @@ export async function deleteClient(id: string) {
   const result = await apiClient.delete(`/api/clients/client/delete?query=${id}`);
   return result;
 }
+
+/**
+ * Get all footsoldiers
+ * Endpoint: GET /api/clients/footsoldiers
+ */
+export async function getFootsoldiers() {
+  const result = await apiClient.get('/api/clients/footsoldiers');
+  return result;
+}

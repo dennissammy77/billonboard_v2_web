@@ -57,7 +57,16 @@ export async function toggleSavedBillboard(user_id: string, billboard_id: string
     const response = await apiClient.put('/api/clients/client/save-billboard', { user_id, billboard_id });
     return response.data;
   } catch (error) {
-    console.error('Error toggling saved billboard:', error);
+    throw error;
+  }
+}
+
+export async function createBillboard(data: any): Promise<any> {
+  try {
+    const response = await apiClient.post('/api/billboards/billboard/new', data);
+    return response.data;
+  } catch (error) {
+    console.error('Error creating billboard:', error);
     throw error;
   }
 }
