@@ -41,6 +41,8 @@ export default function AgencyBoardsPage() {
       console.log('Delete board', id);
     }
   };
+  const imgPlaceholder = 'https://firebasestorage.googleapis.com/v0/b/billonoard.appspot.com/o/profile_photo%2Fandroid-chrome-192x192.pngf512460f-12f4-4579-970a-8afb032bb687?alt=media&token=dcc45251-1db7-4a53-b0e3-feb5b43c30c5';
+
 
   if (loading) {
     return <div className="p-6">Loading boards...</div>;
@@ -71,6 +73,12 @@ export default function AgencyBoardsPage() {
                   Location
                 </th>
                 <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Completion
+                </th>
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Approved
+                </th>
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Status
                 </th>
                 <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -93,22 +101,47 @@ export default function AgencyBoardsPage() {
                   <tr key={board._id} className="hover:bg-gray-50">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
-                        <div className="h-10 w-10 flex-shrink-0 relative rounded overflow-hidden bg-gray-100">
+                        <div className="h-16 w-16 flex-shrink-0 relative rounded overflow-hidden bg-gray-100">
                           <Image
-                            src={board?.img_placeholder || '/placeholder.png'}
+                            src={board.advertisement_data?.length > 0 && board.advertisement_data[board.advertisement_data.length - 1]?.image_url !== '' ? board.advertisement_data[board.advertisement_data.length - 1]?.image_url : imgPlaceholder}
                             alt=""
                             fill
                             className="object-cover"
                           />
                         </div>
                         <div className="ml-4">
-                          <div className="text-sm font-medium text-gray-900">{board.name_of_billboard}</div>
+                          <div className="text-sm font-medium text-gray-900 truncate w-[200px]">{board.name_of_billboard}</div>
                           <div className="text-sm text-gray-500">{board.billboard_type || 'Unknown'}</div>
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{board.location}</div>
+                      <div className="text-sm text-gray-900 truncate w-[100px]">{board.location}</div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      {(() => {
+                        const hasLocation = board.location_cord?.Latitude !== '' && board.location_cord?.Longitude !== '';
+                        const hasAgencyDetails = board.ad_agency_name && board.ad_agency_email && board.ad_agency_mobile && board.ad_agency_address;
+                        const hasSides = board.advertisement_data && board.advertisement_data.length > 0;
+                        const isComplete = hasLocation && hasAgencyDetails && hasSides;
+
+                        return (
+                          <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${isComplete
+                            ? 'bg-green-100 text-green-800'
+                            : 'bg-yellow-100 text-yellow-800'
+                            }`}>
+                            {isComplete ? 'Complete' : 'Incomplete'}
+                          </span>
+                        );
+                      })()}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${board.verification_status === true || board.verification_status === 'true'
+                        ? 'bg-green-100 text-green-800'
+                        : 'bg-yellow-100 text-yellow-800'
+                        }`}>
+                        {board.verification_status === true || board.verification_status === 'true' ? 'Approved' : 'Pending'}
+                      </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${board.publish_status === true
