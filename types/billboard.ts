@@ -29,6 +29,11 @@ export interface Billboard {
   description?: string;
   img_placeholder?: string;
   advertisement_data: Advertisement[];
+  listed_by?: {
+    Name: string;
+    lister_id: string;
+    account_type: string;
+  };
   currently_owned_by?: BillboardOwner;
   publish_status: boolean | string;
   verification_status: boolean | string;
