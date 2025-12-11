@@ -38,6 +38,10 @@ export interface Billboard {
   ad_agency_email?: string;
   ad_agency_mobile?: string;
   ad_agency_address?: string;
+  sides?: {
+    ref_id: string | number;
+    orientation: string;
+  }[];
 }
 
 export interface BillboardResponse {
