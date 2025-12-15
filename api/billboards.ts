@@ -70,3 +70,13 @@ export async function createBillboard(data: any): Promise<any> {
     throw error;
   }
 }
+
+export async function createAdvertisement(data: any): Promise<any> {
+  try {
+    const response = await apiClient.post('/api/billboards/board/new', data);
+    return response.data;
+  } catch (error) {
+    console.error('Error creating advertisement:', error);
+    throw error;
+  }
+}

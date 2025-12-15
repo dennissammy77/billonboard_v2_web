@@ -31,6 +31,11 @@ export default function AgencyBoardDetailPage() {
   const [billboard, setBillboard] = useState<Billboard | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const handleAddAdvertisement = () => {
+    if (!boardId) return;
+    router.push(`/dashboard/agency/boards/${boardId}/ads/new`);
+  };
+
   const imgPlaceholder = 'https://firebasestorage.googleapis.com/v0/b/billonoard.appspot.com/o/profile_photo%2Fandroid-chrome-192x192.pngf512460f-12f4-4579-970a-8afb032bb687?alt=media&token=dcc45251-1db7-4a53-b0e3-feb5b43c30c5';
 
   const fetchData = useCallback(async () => {
@@ -150,7 +155,7 @@ export default function AgencyBoardDetailPage() {
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase">Sides</p>
-                <p className="font-medium">{billboard.number_of_sides || 0}</p>
+                <p className="font-medium">{billboard.advertisement_data.length || 0}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase">Rating</p>
@@ -183,7 +188,17 @@ export default function AgencyBoardDetailPage() {
 
           {/* Advertisements */}
           <div className="bg-white rounded-lg shadow-sm p-6">
-            <h3 className="font-bold text-gray-900 mb-4">Advertisements</h3>
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h3 className="font-bold text-gray-900">Advertisements</h3>
+              <button
+                type="button"
+                onClick={handleAddAdvertisement}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+              >
+                <span className="text-base leading-none">+</span>
+                <span className='text-black'>Add Advertisement</span>
+              </button>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {billboard.advertisement_data && billboard.advertisement_data.length > 0 ? (
                 billboard.advertisement_data.map((ad, index) => (
