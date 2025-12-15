@@ -71,6 +71,16 @@ export async function createBillboard(data: any): Promise<any> {
   }
 }
 
+export async function updateBillboard(id: string, data: any): Promise<any> {
+  try {
+    const response = await apiClient.put('/api/billboards/billboard/edit', { id, ...data });
+    return response.data;
+  } catch (error) {
+    console.error('Error updating billboard:', error);
+    throw error;
+  }
+}
+
 export async function createAdvertisement(data: any): Promise<any> {
   try {
     const response = await apiClient.post('/api/billboards/board/new', data);
